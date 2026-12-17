@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   const form = await req.formData();
   const email = String(form.get("email") ?? "");
   const password = String(form.get("password") ?? "");
-  const u = db.userByEmail(email);
+  const u = await db.userByEmail(email);
   if (!u || !checkPassword(u, password)) return NextResponse.redirect(`${ORIGIN()}/login?error=${encodeURIComponent("Wrong email or password.")}`, 303);
   await setSession(u.id);
   return NextResponse.redirect(`${ORIGIN()}/app`, 303);

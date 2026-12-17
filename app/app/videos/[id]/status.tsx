@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PlatformIcon, PLATFORM_NAME, type Platform } from "@/components/PlatformIcon";
 
 type Dest = { destination_id: string; channel_id: string; platform: Platform; status: string; attempts: number; platform_post_id: string | null; permalink: string | null; failure_reason: string | null };
-type Payload = { status?: { status: string; destinations: Dest[] }; error?: string };
+type Payload = { phase?: string; status?: { status: string; destinations: Dest[] }; error?: string };
 
 const TERMINAL = new Set(["posted", "published", "failed"]);
 const ok = (s: string) => s === "posted" || s === "published";
@@ -24,6 +24,7 @@ export function VideoStatus({ id, title, caption }: { id: string; title: string;
         if (!live) return;
         setData(json);
         const dests = json.status?.destinations ?? [];
+        if (json.phase === "failed") { setDone(true); return; }
         if (dests.length && dests.every((d) => TERMINAL.has(d.status))) { setDone(true); return; }
       } catch { /* try again */ }
       if (live) setTimeout(tick, 1500);
@@ -49,7 +50,7 @@ export function VideoStatus({ id, title, caption }: { id: string; title: string;
         <video src={`/api/videos/${id}/file`} controls muted playsInline preload="metadata" aria-label={title} />
         <div>
       <div aria-live="polite">
-        {!dests.length && !data.error ? <p className="progress">Sending to your channels…</p> : null}
+        {data.phase === "processing" || (!dests.length && !data.error && data.phase !== "failed") ? <p className="progress">{data.phase === "processing" ? "Preparing your video for every channel…" : "Sending to your channels…"}</p> : null}
         {done && posted === dests.length ? <p className="notice good" role="status">Done. It is live on {posted} channel{posted === 1 ? "" : "s"}.</p> : null}
         {done && posted !== dests.length ? <p className="notice" role="status">{posted} of {dests.length} channels posted. See below for the rest.</p> : null}
         {data.error ? <p className="error" role="alert">{data.error}</p> : null}

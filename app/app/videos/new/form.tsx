@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PlatformIcon, PLATFORM_NAME, type Platform } from "@/components/PlatformIcon";
+import { MAX_BYTES } from "@/lib/limits";
 
 type Chan = { id: string; platform: Platform; name: string; handle: string | null };
 
@@ -27,6 +28,7 @@ export function NewVideoForm({ channels }: { channels: Chan[] }) {
     e.preventDefault();
     setError("");
     if (!file) return setError("Choose a video first.");
+    if (file.size > MAX_BYTES) return setError("This demo takes videos up to 5 MB. Use the sample video or a shorter clip.");
     if (!picked.length) return setError("Choose at least one channel.");
     const body = new FormData();
     body.set("file", file);
@@ -63,7 +65,7 @@ export function NewVideoForm({ channels }: { channels: Chan[] }) {
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") input.current?.click(); }}
       >
         <b>{file ? "Video ready" : "Drop a video here"}</b>
-        <span>{file ? "" : "or click to choose a file (MP4 or MOV)"}</span>
+        <span>{file ? "" : "or click to choose a file (MP4 or MOV, up to 5 MB)"}</span>
         {file ? <span className="picked">{file.name} · {(file.size / 1_000_000).toFixed(1)} MB</span> : null}
         <input ref={input} type="file" accept="video/mp4,video/quicktime" hidden onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </div>

@@ -1,15 +1,13 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { accountOf } from "@/lib/account";
-import { distributeVideo, mode, ProfailyError } from "@/lib/profaily";
+import { mode, ProfailyError, uploadVideo } from "@/lib/profaily";
+import { MAX_BYTES } from "@/lib/limits";
 import { currentUser } from "@/lib/session";
+import { putBytes } from "@/lib/store";
 
-export const maxDuration = 120;
-
-/** Upload a video and distribute it: Omni receives the file, then hands it to Profaily and asks for it to go out. */
+/** Send a video, part one: Omni receives the file and hands it to Profaily. Preparing and distributing it follow, on the video's page. */
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Log in again." }, { status: 401 });
@@ -19,19 +17,19 @@ export async function POST(req: Request) {
   const caption = String(form.get("caption") ?? "").trim();
   const channelIds = form.getAll("channel").map(String);
   if (!(file instanceof File) || file.size === 0) return NextResponse.json({ error: "Choose a video first." }, { status: 422 });
+  if (file.size > MAX_BYTES) return NextResponse.json({ error: "This demo takes videos up to 5 MB. Use the sample video or a shorter clip." }, { status: 413 });
   if (!title) return NextResponse.json({ error: "Give the video a title." }, { status: 422 });
   if (!channelIds.length) return NextResponse.json({ error: "Choose at least one channel." }, { status: 422 });
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
-    const postId = await distributeVideo(await accountOf(user), { name: file.name || "video.mp4", type: file.type || "video/mp4", bytes }, { title, caption, channelIds });
+    const mediaId = await uploadVideo(await accountOf(user), { name: file.name || "video.mp4", type: file.type || "video/mp4", bytes });
     const id = crypto.randomUUID();
     // Omni keeps its own copy so it can show the video back to the person.
-    fs.mkdirSync(path.join(process.cwd(), ".data", "uploads"), { recursive: true });
-    fs.writeFileSync(path.join(process.cwd(), ".data", "uploads", `${id}.mp4`), bytes);
-    db.saveVideo({ id, userId: user.id, postId, title, caption, filename: file.name, mode: mode(), createdAt: new Date().toISOString() });
+    await putBytes(`uploads/${id}.mp4`, bytes);
+    await db.saveVideo({ id, userId: user.id, title, caption, filename: file.name, mode: mode(), createdAt: new Date().toISOString(), mediaId, channelIds, state: "processing" });
     return NextResponse.json({ id });
   } catch (e) {
     const status = e instanceof ProfailyError ? (e.status >= 500 ? 502 : e.status) : 500;
-    return NextResponse.json({ error: e instanceof ProfailyError ? e.message : "Something went wrong distributing that video." }, { status });
+    return NextResponse.json({ error: e instanceof ProfailyError ? e.message : "Something went wrong sending that video." }, { status });
   }
 }
