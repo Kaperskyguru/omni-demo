@@ -4,7 +4,7 @@ import { currentUser } from "@/lib/session";
 
 export default async function Videos() {
   const user = (await currentUser())!;
-  const videos = db.videosOf(user.id);
+  const videos = await db.videosOf(user.id);
   return (
     <>
       <div className="head">

@@ -13,7 +13,7 @@ export async function POST() {
       if (!a) continue;
       try { await deleteCustomer(a.customerId, m); } catch { /* the key for that mode may be missing, or the customer already gone */ }
     }
-    db.deleteUser(user.id);
+    await db.deleteUser(user.id);
     // The demo login comes back, so the next person can log straight in.
     if (user.email === DEMO_EMAIL) await provisionDemoUser();
   }

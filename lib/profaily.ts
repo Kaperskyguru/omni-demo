@@ -76,17 +76,15 @@ export type Destination = { destination_id: string; channel_id: string; platform
 export type PostStatus = { post_id: string; status: string; scheduled_at: string | null; destinations: Destination[] };
 export const postStatus = async (a: Account, postId: string): Promise<PostStatus> => call<PostStatus>(`/posts/${postId}/status`, { customer: a.customerId });
 
-export type Step = "uploading" | "processing" | "creating" | "distributing";
+/** A UUID made from a name, so a repeated request carries the same Idempotency-Key and Profaily answers it once. */
+const uuidFrom = (name: string): string => {
+  const h = crypto.createHash("sha256").update(name).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+};
 
-/** Upload a video, make a post from it and distribute it now: five calls, one key. */
-export const distributeVideo = async (
-  a: Account,
-  file: { name: string; type: string; bytes: Buffer },
-  input: { title: string; caption: string; channelIds: string[] },
-  onStep: (s: Step) => void = () => {},
-): Promise<string> => {
+/** Step 1 of sending a video: hand the file to Profaily (start an upload, PUT the bytes, finish it). Fast, so one request. */
+export const uploadVideo = async (a: Account, file: { name: string; type: string; bytes: Buffer }): Promise<string> => {
   const sha = crypto.createHash("sha256").update(file.bytes).digest("hex");
-  onStep("uploading");
   const up = await call<{ upload_session_id: string; upload_url: string; required_headers: Record<string, string> }>("/media/uploads", {
     method: "POST",
     customer: a.customerId,
@@ -94,25 +92,28 @@ export const distributeVideo = async (
   });
   const put = await fetch(up.upload_url, { method: "PUT", headers: up.required_headers, body: new Uint8Array(file.bytes) });
   if (!put.ok) throw new ProfailyError(502, "UPLOAD_FAILED", `The file store refused the upload (${put.status}).`);
-  const done = await call<{ media_id: string; validation_status: string }>(`/media/uploads/${up.upload_session_id}/complete`, { method: "POST", customer: a.customerId, body: {} });
+  const done = await call<{ media_id: string }>(`/media/uploads/${up.upload_session_id}/complete`, { method: "POST", customer: a.customerId, body: {} });
+  return done.media_id;
+};
 
-  onStep("processing");
-  for (let i = 0; i < 60; i++) {
-    const m = await call<{ status: string; failure_reason?: string | null }>(`/media/${done.media_id}`, { customer: a.customerId });
-    if (m.status === "ready") break;
-    if (m.status === "failed") throw new ProfailyError(422, "MEDIA_FAILED", m.failure_reason ?? "That video could not be processed.");
-    await new Promise((r) => setTimeout(r, 1000));
-    if (i === 59) throw new ProfailyError(504, "MEDIA_TIMEOUT", "The video is still processing. Try again in a moment.");
-  }
+/** Step 2: is the file ready? Profaily checks and prepares it for every channel. */
+export const mediaState = async (a: Account, mediaId: string): Promise<{ status: string; reason: string | null }> => {
+  const m = await call<{ status: string; failure_reason?: string | null }>(`/media/${mediaId}`, { customer: a.customerId });
+  return { status: m.status, reason: m.failure_reason ?? null };
+};
 
-  onStep("creating");
+/**
+ * Step 3: once the file is ready, make the post and distribute it now. The Idempotency-Keys come from the video's id,
+ * so two requests that both reach this step make one post.
+ */
+export const createAndPublish = async (a: Account, videoId: string, input: { mediaId: string; title: string; caption: string; channelIds: string[] }): Promise<string> => {
   const post = await call<{ post_id: string; version: string }>("/posts", {
     method: "POST",
     customer: a.customerId,
-    headers: { "Idempotency-Key": crypto.randomUUID() },
+    headers: { "Idempotency-Key": uuidFrom(`${videoId}:post`) },
     body: {
       social_set_id: a.brandId,
-      media_ids: [done.media_id],
+      media_ids: [input.mediaId],
       title: input.title,
       caption: input.caption,
       channel_ids: input.channelIds,
@@ -120,9 +121,7 @@ export const distributeVideo = async (
       platform_options: { youtube: { madeForKids: false }, tiktok: { privacy: "public" } },
     },
   });
-
-  onStep("distributing");
-  await call(`/posts/${post.post_id}/publish`, { method: "POST", customer: a.customerId, headers: { "Idempotency-Key": crypto.randomUUID() }, body: { version: post.version } });
+  await call(`/posts/${post.post_id}/publish`, { method: "POST", customer: a.customerId, headers: { "Idempotency-Key": uuidFrom(`${videoId}:publish`) }, body: { version: post.version } });
   return post.post_id;
 };
 

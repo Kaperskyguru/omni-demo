@@ -9,7 +9,7 @@ export default async function Home() {
   let channels: Channel[] = [];
   let problem = "";
   try { channels = await listChannels(await accountOf(user)); } catch (e) { problem = e instanceof Error ? e.message : "Could not load your channels."; }
-  const videos = db.videosOf(user.id);
+  const videos = await db.videosOf(user.id);
   const connected = channels.length > 0;
   const first = user.name.split(" ")[0];
 

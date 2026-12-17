@@ -7,7 +7,7 @@ export const accountOf = async (u: User): Promise<Account> => {
   const made = await ensureAccount(u.id, u.name, u.profaily[m]);
   if (!u.profaily[m]) {
     u.profaily = { ...u.profaily, [m]: made };
-    db.saveUser(u);
+    await db.saveUser(u);
   }
   return made;
 };

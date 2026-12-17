@@ -47,6 +47,28 @@ npm run reset -- --empty   # clean slate only, to sign up from scratch
 Omni must be running (`npm run dev`) so the demo login can be recreated. In Sandbox mode the login comes with four
 test channels. The Sandbox partner has room for two accounts; a reset frees them.
 
+## Deploying to Netlify
+
+`netlify.toml` is included (Next.js plugin). Netlify's functions have a read-only disk, so on Netlify Omni keeps
+its data in **Netlify Blobs** (set up by Netlify itself; nothing to configure) instead of `.data`.
+
+Set these in the site's environment variables, then redeploy:
+
+| Variable | Value |
+|---|---|
+| `OMNI_ORIGIN` | the site's own address, for example `https://profaily-omni-demo.netlify.app` |
+| `PROFAILY_API` | the Profaily API you are demoing against, for example `https://api.useprofaily.com/public/v1` |
+| `PROFAILY_KEY_SANDBOX` / `PROFAILY_KEY_LIVE` | the two partner keys for that API |
+| `DEMO_MODE` | `sandbox` or `live` |
+| `OMNI_SESSION_SECRET` | any long random string |
+
+Also register the site's address as a **return address** for the partner (Settings, Platform, Return addresses),
+for example `https://profaily-omni-demo.netlify.app/`. Without it the connect link is refused.
+
+Limits of a hosted function: a request of about 6 MB, so videos are capped at **5 MB** (the sample video is 0.2 MB);
+and each request must be short, which is why sending a video is split into steps that the video's page advances.
+There is no demo login on Netlify until someone signs up; use Get started.
+
 ## Rehearsing without real accounts
 
 In `sandbox` mode you can skip the real sign-ins: sign up, then run
