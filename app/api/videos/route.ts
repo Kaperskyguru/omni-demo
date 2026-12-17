@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { db, uploadKey } from "@/lib/db";
 import { accountOf } from "@/lib/account";
 import { mode, ProfailyError, uploadVideo } from "@/lib/profaily";
 import { MAX_BYTES } from "@/lib/limits";
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     const mediaId = await uploadVideo(await accountOf(user), { name: file.name || "video.mp4", type: file.type || "video/mp4", bytes });
     const id = crypto.randomUUID();
     // Omni keeps its own copy so it can show the video back to the person.
-    await putBytes(`uploads/${id}.mp4`, bytes);
+    await putBytes(uploadKey(user.id, id), bytes);
     await db.saveVideo({ id, userId: user.id, title, caption, filename: file.name, mode: mode(), createdAt: new Date().toISOString(), mediaId, channelIds, state: "processing" });
     return NextResponse.json({ id });
   } catch (e) {

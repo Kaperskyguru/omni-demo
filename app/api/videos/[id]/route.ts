@@ -13,8 +13,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Log in again." }, { status: 401 });
   const { id } = await ctx.params;
-  let video = await db.video(id);
-  if (!video || video.userId !== user.id) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  let video = await db.video(user.id, id);
+  if (!video) return NextResponse.json({ error: "Not found." }, { status: 404 });
   try {
     const account = await accountOf(user);
     if (video.state === "processing") {

@@ -3,6 +3,7 @@
 //   npm run reset -- --empty clean slate only; you sign up from scratch in the demo
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 const env = {};
@@ -38,8 +39,10 @@ try {
   if (res.status !== 303 || !(res.headers.get("location") ?? "").endsWith("/app")) throw new Error(`sign-up answered ${res.status} ${res.headers.get("location") ?? ""}`);
   console.log("Demo login ready: ada@omni.test / demo-password-1");
   if ((env.DEMO_MODE ?? "sandbox") === "sandbox") {
-    const db = JSON.parse(fs.readFileSync(path.join(process.cwd(), ".data", "db.json"), "utf8"));
-    const brand = db.users[0]?.profaily?.sandbox?.brandId;
+    // One record per user, found through the email's own record (lib/db.ts).
+    const emailFile = path.join(process.cwd(), ".data", "emails", `${crypto.createHash("sha256").update("ada@omni.test").digest("hex")}.json`);
+    const { id } = JSON.parse(fs.readFileSync(emailFile, "utf8"));
+    const brand = JSON.parse(fs.readFileSync(path.join(process.cwd(), ".data", "users", `${id}.json`), "utf8")).profaily?.sandbox?.brandId;
     if (brand) {
       execFileSync("scripts/seed-test-channels.sh", [brand], { stdio: "pipe" });
       console.log("Four test channels added (Sandbox rehearsal).");

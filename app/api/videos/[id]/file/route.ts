@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db, uploadKey } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { getBytes } from "@/lib/store";
 
@@ -6,9 +6,9 @@ import { getBytes } from "@/lib/store";
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const user = await currentUser();
   const { id } = await ctx.params;
-  const video = await db.video(id);
-  if (!user || !video || video.userId !== user.id) return new Response("Not found", { status: 404 });
-  const buf = await getBytes(`uploads/${id}.mp4`);
+  const video = user ? await db.video(user.id, id) : null;
+  if (!user || !video) return new Response("Not found", { status: 404 });
+  const buf = await getBytes(uploadKey(user.id, id));
   if (!buf) return new Response("Not found", { status: 404 });
   const range = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") ?? "");
   if (range) {

@@ -12,10 +12,9 @@ export async function POST(req: Request) {
   const password = String(form.get("password") ?? "");
   const back = (error: string) => NextResponse.redirect(`${ORIGIN()}/signup?error=${encodeURIComponent(error)}`, 303);
   if (!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8) return back("Enter your name, a valid email and a password of at least 8 characters.");
-  if (await db.userByEmail(email)) return back("That email already has an Omni account. Log in instead.");
 
   const user = { id: crypto.randomUUID(), email, name, ...hashPassword(password), createdAt: new Date().toISOString(), profaily: {} };
-  await db.saveUser(user);
+  if (!(await db.createUser(user))) return back("That email already has an Omni account. Log in instead.");
   try {
     // The moment a person signs up to Omni, Omni creates their account at Profaily: one customer, one brand.
     await accountOf(user);
