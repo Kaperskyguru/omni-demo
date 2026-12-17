@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { accountOf } from "@/lib/account";
 import { listChannels, type Channel } from "@/lib/profaily";
@@ -5,7 +6,8 @@ import { currentUser } from "@/lib/session";
 import { NewVideoForm } from "./form";
 
 export default async function NewVideo() {
-  const user = (await currentUser())!;
+  const user = await currentUser();
+  if (!user) redirect("/login");
   let channels: Channel[] = [];
   try { channels = (await listChannels(await accountOf(user))).filter((c) => !c.needs_reconnect); } catch { /* shown below as no channels */ }
   return (

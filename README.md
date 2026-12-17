@@ -25,7 +25,7 @@ You need the Profaily dev stack running: the API on `:9000` and the app on `:300
 cd omni-demo
 npm install        # first time only
 cp .env.example .env.local   # then fill in the two keys (already done on this machine)
-npm run dev        # Omni is on http://localhost:3100
+npm run dev        # Omni is on http://localhost:3000
 ```
 
 `DEMO_MODE` in `.env.local`:
