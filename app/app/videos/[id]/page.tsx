@@ -6,7 +6,7 @@ import { VideoStatus } from "./status";
 export default async function VideoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = (await currentUser())!;
-  const video = await db.video(id);
-  if (!video || video.userId !== user.id) notFound();
+  const video = await db.video(user.id, id);
+  if (!video) notFound();
   return <VideoStatus id={video.id} title={video.title} caption={video.caption} />;
 }

@@ -11,9 +11,8 @@ export const DEMO_PASSWORD = "demo-password-1";
 
 /** The demo login, so it always works after a reset. In Sandbox it also gets four test channels (local database only). */
 export const provisionDemoUser = async (): Promise<void> => {
-  if (await db.userByEmail(DEMO_EMAIL)) return;
   const user = { id: crypto.randomUUID(), email: DEMO_EMAIL, name: "Ada Okafor", ...hashPassword(DEMO_PASSWORD), createdAt: new Date().toISOString(), profaily: {} };
-  await db.saveUser(user);
+  if (!(await db.createUser(user))) return;
   try {
     const acc = await accountOf(user);
     if (mode() === "sandbox") await promisify(execFile)("scripts/seed-test-channels.sh", [acc.brandId]);
