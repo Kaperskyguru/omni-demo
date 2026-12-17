@@ -4,9 +4,9 @@
   "private": true,
   "description": "Omni: a sample partner product that distributes video through the Profaily Platform API. For demos.",
   "scripts": {
-    "dev": "next dev -p 3100",
+    "dev": "next dev -p ${PORT:-3000}",
     "build": "next build",
-    "start": "next start -p ${PORT:-3100}",
+    "start": "next start -p ${PORT:-3000}",
     "typecheck": "tsc --noEmit",
     "reset": "node scripts/reset.mjs"
   },

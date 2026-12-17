@@ -29,7 +29,7 @@ console.log("Omni's own data cleared. Ready for a fresh sign-up.");
 if (process.argv.includes("--empty")) process.exit(0);
 
 // Recreate the demo login so it always works after a reset. Omni must be running for the sign-up.
-const origin = (env.OMNI_ORIGIN ?? "http://localhost:3100").replace(/\/$/, "");
+const origin = (env.OMNI_ORIGIN ?? "http://localhost:3000").replace(/\/$/, "");
 try {
   const form = new FormData();
   form.set("name", "Ada Okafor");

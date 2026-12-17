@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { PlatformIcon, PLATFORM_NAME } from "@/components/PlatformIcon";
 import { accountOf } from "@/lib/account";
@@ -6,7 +7,8 @@ import { currentUser } from "@/lib/session";
 
 export default async function Channels({ searchParams }: { searchParams: Promise<{ status?: string; error?: string }> }) {
   const { status, error } = await searchParams;
-  const user = (await currentUser())!;
+  const user = await currentUser();
+  if (!user) redirect("/login");
   let channels: Channel[] = [];
   let problem = error ?? "";
   try { channels = await listChannels(await accountOf(user)); } catch (e) { problem = problem || (e instanceof Error ? e.message : "Could not load your channels."); }

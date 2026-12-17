@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { accountOf } from "@/lib/account";
@@ -5,7 +6,8 @@ import { listChannels, type Channel } from "@/lib/profaily";
 import { currentUser } from "@/lib/session";
 
 export default async function Home() {
-  const user = (await currentUser())!;
+  const user = await currentUser();
+  if (!user) redirect("/login");
   let channels: Channel[] = [];
   let problem = "";
   try { channels = await listChannels(await accountOf(user)); } catch (e) { problem = e instanceof Error ? e.message : "Could not load your channels."; }

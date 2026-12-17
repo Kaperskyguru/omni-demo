@@ -10,7 +10,7 @@ export type Mode = "sandbox" | "live";
 export const mode = (): Mode => (process.env.DEMO_MODE === "live" ? "live" : "sandbox");
 const API = () => (process.env.PROFAILY_API ?? "http://localhost:9000/public/v1").replace(/\/$/, "");
 const KEY = (m: Mode = mode()) => (m === "live" ? process.env.PROFAILY_KEY_LIVE : process.env.PROFAILY_KEY_SANDBOX) ?? "";
-export const ORIGIN = () => (process.env.OMNI_ORIGIN ?? "http://localhost:3100").replace(/\/$/, "");
+export const ORIGIN = () => (process.env.OMNI_ORIGIN ?? "http://localhost:3000").replace(/\/$/, "");
 
 export class ProfailyError extends Error {
   constructor(public status: number, public code: string, message: string) {

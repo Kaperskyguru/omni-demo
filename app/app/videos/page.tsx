@@ -1,9 +1,11 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 
 export default async function Videos() {
-  const user = (await currentUser())!;
+  const user = await currentUser();
+  if (!user) redirect("/login");
   const videos = await db.videosOf(user.id);
   return (
     <>
