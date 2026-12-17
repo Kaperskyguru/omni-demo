@@ -12,7 +12,13 @@ const blobs = async () => {
   const { getStore } = await import("@netlify/blobs");
   return getStore({ name: "omni-demo", consistency: "strong" });
 };
-const file = (key: string) => path.join(process.cwd(), ".data", key);
+const ROOT = path.join(process.cwd(), ".data");
+/** A key becomes a path under .data and never anywhere else: a key that would leave it is refused. */
+const file = (key: string) => {
+  const p = path.resolve(ROOT, key);
+  if (p !== ROOT && !p.startsWith(ROOT + path.sep)) throw new Error("That key is outside the data folder.");
+  return p;
+};
 
 export const readJson = async <T>(key: string): Promise<T | null> => {
   if (onNetlify()) return ((await (await blobs()).get(key, { type: "json" })) as T | null) ?? null;
