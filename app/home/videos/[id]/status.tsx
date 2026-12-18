@@ -43,7 +43,7 @@ export function VideoStatus({ id, title, caption }: { id: string; title: string;
           <h1>{title}</h1>
           {caption ? <p style={{ whiteSpace: "pre-wrap" }}>{caption}</p> : null}
         </div>
-        <Link href="/app/videos" className="btn ghost small">All videos</Link>
+        <Link href="/home/videos" className="btn ghost small">All videos</Link>
       </div>
 
       <div className="vid">

@@ -42,7 +42,7 @@ export function NewVideoForm({ channels }: { channels: Chan[] }) {
       const res = await fetch("/api/videos", { method: "POST", body });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
-      router.push(`/app/videos/${json.id}`);
+      router.push(`/home/videos/${json.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setBusy("");

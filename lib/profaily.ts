@@ -67,7 +67,7 @@ export const listChannels = async (a: Account): Promise<Channel[]> =>
 export const connectLink = async (a: Account, reconnectChannelId?: string): Promise<string> => {
   const r = await call<{ url: string }>(`/customers/${a.customerId}/connect-links`, {
     method: "POST",
-    body: { brand_id: a.brandId, return_url: `${ORIGIN()}/app/channels`, ...(reconnectChannelId ? { reconnect_channel_id: reconnectChannelId } : {}) },
+    body: { brand_id: a.brandId, return_url: `${ORIGIN()}/home/channels`, ...(reconnectChannelId ? { reconnect_channel_id: reconnectChannelId } : {}) },
   });
   return r.url;
 };

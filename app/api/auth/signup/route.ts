@@ -23,5 +23,5 @@ export async function POST(req: Request) {
     return back(e instanceof ProfailyError ? `Omni could not set up your workspace: ${e.message}` : "Omni could not set up your workspace. Try again.");
   }
   await setSession(user.id);
-  return NextResponse.redirect(`${ORIGIN()}/app`, 303);
+  return NextResponse.redirect(`${ORIGIN()}/home`, 303);
 }
