@@ -13,6 +13,6 @@ export async function GET(req: Request) {
     return NextResponse.redirect(url, 303);
   } catch (e) {
     const m = e instanceof ProfailyError ? e.message : "Could not start the connection.";
-    return NextResponse.redirect(`${ORIGIN()}/app/channels?error=${encodeURIComponent(m)}`, 303);
+    return NextResponse.redirect(`${ORIGIN()}/home/channels?error=${encodeURIComponent(m)}`, 303);
   }
 }

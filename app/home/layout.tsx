@@ -11,11 +11,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="shell">
       <aside className="side">
-        <Mark href="/app" />
+        <Mark href="/home" />
         <nav aria-label="Main">
-          <NavLink href="/app" exact>Home</NavLink>
-          <NavLink href="/app/videos">Videos</NavLink>
-          <NavLink href="/app/channels">Channels</NavLink>
+          <NavLink href="/home" exact>Home</NavLink>
+          <NavLink href="/home/videos">Videos</NavLink>
+          <NavLink href="/home/channels">Channels</NavLink>
         </nav>
         <div className="me">
           <b>{user.name}</b>

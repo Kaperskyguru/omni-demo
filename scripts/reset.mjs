@@ -36,7 +36,7 @@ try {
   form.set("email", "ada@omni.test");
   form.set("password", "demo-password-1");
   const res = await fetch(`${origin}/api/auth/signup`, { method: "POST", body: form, redirect: "manual" });
-  if (res.status !== 303 || !(res.headers.get("location") ?? "").endsWith("/app")) throw new Error(`sign-up answered ${res.status} ${res.headers.get("location") ?? ""}`);
+  if (res.status !== 303 || !(res.headers.get("location") ?? "").endsWith("/home")) throw new Error(`sign-up answered ${res.status} ${res.headers.get("location") ?? ""}`);
   console.log("Demo login ready: ada@omni.test / demo-password-1");
   if ((env.DEMO_MODE ?? "sandbox") === "sandbox") {
     // One record per user, found through the email's own record (lib/db.ts).

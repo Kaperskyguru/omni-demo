@@ -33,12 +33,12 @@ export default async function Home() {
         <div className={`card step${connected ? " done" : ""}`}>
           <span className="dot">{connected ? "✓" : "2"}</span>
           <div><h3>Connect your socials</h3><p>{connected ? `${channels.length} channel${channels.length === 1 ? "" : "s"} connected.` : "Sign in to TikTok, Instagram, YouTube or Facebook, once."}</p></div>
-          <Link href={connected ? "/app/channels" : "/api/connect"} className={`btn small ${connected ? "ghost" : "accent"}`}>{connected ? "Manage" : "Connect socials"}</Link>
+          <Link href={connected ? "/home/channels" : "/api/connect"} className={`btn small ${connected ? "ghost" : "accent"}`}>{connected ? "Manage" : "Connect socials"}</Link>
         </div>
         <div className={`card step${videos.length ? " done" : ""}`}>
           <span className="dot">{videos.length ? "✓" : "3"}</span>
           <div><h3>Send your first video</h3><p>{videos.length ? `${videos.length} video${videos.length === 1 ? "" : "s"} sent.` : "Upload a video and send it to your channels."}</p></div>
-          <Link href="/app/videos/new" className={`btn small ${videos.length ? "ghost" : "accent"}${connected ? "" : " off"}`}>{videos.length ? "New video" : "Send a video"}</Link>
+          <Link href="/home/videos/new" className={`btn small ${videos.length ? "ghost" : "accent"}${connected ? "" : " off"}`}>{videos.length ? "New video" : "Send a video"}</Link>
         </div>
       </div>
 
@@ -47,7 +47,7 @@ export default async function Home() {
           <h2 style={{ fontSize: 22, margin: "40px 0 14px" }}>Recent videos</h2>
           <div className="card list">
             {videos.slice(0, 5).map((v) => (
-              <Link key={v.id} href={`/app/videos/${v.id}`} className="row" style={{ gridTemplateColumns: "1fr auto" }}>
+              <Link key={v.id} href={`/home/videos/${v.id}`} className="row" style={{ gridTemplateColumns: "1fr auto" }}>
                 <div><b>{v.title}</b><small>{new Date(v.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</small></div>
                 <span className="pill">View</span>
               </Link>

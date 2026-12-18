@@ -10,5 +10,5 @@ export async function POST(req: Request) {
   const u = await db.userByEmail(email);
   if (!u || !checkPassword(u, password)) return NextResponse.redirect(`${ORIGIN()}/login?error=${encodeURIComponent("Wrong email or password.")}`, 303);
   await setSession(u.id);
-  return NextResponse.redirect(`${ORIGIN()}/app`, 303);
+  return NextResponse.redirect(`${ORIGIN()}/home`, 303);
 }
